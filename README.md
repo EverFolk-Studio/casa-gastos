@@ -1,4 +1,8 @@
 <div align="center">
+  <img src="https://raw.githubusercontent.com/EverFolk-Studio/casa-gastos/main/assets/banner.png" alt="casa-gastos" width="100%" />
+</div>
+
+<div align="center">
   <img src="./docs/icon.png" alt="CasaGastos Logo" width="96" height="96" />
   <h1>CasaGastos</h1>
   <p><strong>Control compartido de gastos del hogar e invernadero para Web, PWA e iOS</strong></p>
