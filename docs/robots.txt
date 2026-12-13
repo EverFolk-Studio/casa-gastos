@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://everfolk-studio.github.io/casa-gastos/sitemap.xml

@@ -1,0 +1,14 @@
+.env
+.DS_Store
+node_modules/
+dist/
+build/
+build_local/
+*.sqlite
+*.db
+*.db-shm
+*.db-wal
+ios/*.xcodeproj/
+ios/xcuserdata/
+ios/DerivedData/
+ios/Config/Local.xcconfig

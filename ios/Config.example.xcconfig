@@ -1,0 +1,2 @@
+// Copia este archivo como Config/Local.xcconfig (ignorado por Git) y añade tu Team ID
+DEVELOPMENT_TEAM = YOUR_TEAM_ID
