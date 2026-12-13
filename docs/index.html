@@ -69,6 +69,31 @@
       .card h2 { margin: 0 0 8px; font-size: 1.05rem; color: var(--cobalt); }
       .card p { margin: 0; font-size: 0.94rem; color: var(--muted); }
       .section { margin-top: 28px; }
+      .shots-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 16px;
+        margin-top: 16px;
+      }
+      .shot {
+        background: var(--bg);
+        border-radius: 18px;
+        padding: 12px;
+        text-align: center;
+      }
+      .shot img {
+        width: 100%;
+        height: auto;
+        border-radius: 14px;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+        display: block;
+      }
+      .shot figcaption {
+        margin-top: 10px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--ink);
+      }
       pre {
         background: #0f172a;
         color: #f8fafc;
@@ -118,6 +143,28 @@
           <h2>PWA + App iOS SwiftUI</h2>
           <p>Web instalable como PWA en cualquier móvil y app nativa en Swift 6 / SwiftUI con almacenamiento de sesión cifrado en Keychain.</p>
         </article>
+      </section>
+
+      <section class="card section">
+        <h2>Capturas de la App iOS</h2>
+        <div class="shots-grid">
+          <figure class="shot">
+            <img src="./screenshots/01.png" alt="CasaGastos - Resumen mensual" loading="lazy" />
+            <figcaption>Resumen mensual</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="./screenshots/02.png" alt="CasaGastos - Fijos y Préstamos" loading="lazy" />
+            <figcaption>Fijos y Préstamos</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="./screenshots/03.png" alt="CasaGastos - Compras diarias" loading="lazy" />
+            <figcaption>Compras diarias</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="./screenshots/04.png" alt="CasaGastos - Ingresos y Ajustes" loading="lazy" />
+            <figcaption>Ingresos y Ajustes</figcaption>
+          </figure>
+        </div>
       </section>
 
       <section class="card section">

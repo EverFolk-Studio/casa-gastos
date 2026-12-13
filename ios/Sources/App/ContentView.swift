@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @Environment(HouseStore.self) private var store
+    @State private var selectedTab: Int = UserDefaults.standard.integer(forKey: "demoTab")
 
     var body: some View {
         @Bindable var bindableStore = store
@@ -35,26 +36,30 @@ struct ContentView: View {
                 .padding(.vertical, 8)
                 .background(.bar)
 
-                TabView {
+                TabView(selection: $selectedTab) {
                         DashboardView()
                             .tabItem {
                                 Label("Resumen", systemImage: "house.fill")
                             }
+                            .tag(0)
 
                         FixedLoansView()
                             .tabItem {
                                 Label("Fijos", systemImage: "building.columns.fill")
                             }
+                            .tag(1)
 
                         ExpensesView()
                             .tabItem {
                                 Label("Compras", systemImage: "cart.fill")
                             }
+                            .tag(2)
 
                         SettingsView()
                             .tabItem {
                                 Label("Ingresos", systemImage: "eurosign.circle.fill")
                             }
+                            .tag(3)
                     }
                 .tint(AppTheme.accent(for: store.selectedScope))
                 }
