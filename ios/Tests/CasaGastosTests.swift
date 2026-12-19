@@ -42,4 +42,104 @@ struct CasaGastosTests {
         #expect(decoded.loans.first?.monthsRemaining == 14)
         #expect(decoded.loans.first?.remainingAmount == 3500)
     }
+
+    @Test("SummaryTotals common/personal totals decode from JSON")
+    func decodesCommonPersonalTotals() throws {
+        let json = """
+        {
+          "income": 3000, "fixed": 900, "variable": 150, "spent": 1050, "available": 1950, "debt_remaining": 12000,
+          "common_fixed": 500, "personal_fixed": 400, "common_variable": 80, "personal_variable": 70
+        }
+        """
+        let data = Data(json.utf8)
+        let decoded = try JSONDecoder().decode(SummaryTotals.self, from: data)
+        #expect(decoded.commonFixed == 500)
+        #expect(decoded.personalFixed == 400)
+        #expect(decoded.commonVariable == 80)
+        #expect(decoded.personalVariable == 70)
+        #expect(decoded.commonTotal == 580)
+        #expect(decoded.personalTotal == 470)
+    }
+
+    @Test("SummaryTotals decodes without common/personal fields (backward compat)")
+    func decodesSummaryTotalsWithoutNewFields() throws {
+        let json = """
+        {
+          "income": 3000, "fixed": 900, "variable": 150, "spent": 1050, "available": 1950, "debt_remaining": 12000
+        }
+        """
+        let data = Data(json.utf8)
+        let decoded = try JSONDecoder().decode(SummaryTotals.self, from: data)
+        #expect(decoded.commonFixed == 0)
+        #expect(decoded.personalFixed == 0)
+        #expect(decoded.commonVariable == 0)
+        #expect(decoded.personalVariable == 0)
+        #expect(decoded.commonTotal == 0)
+        #expect(decoded.personalTotal == 0)
+    }
+
+    @MainActor
+    @Test("HouseStore adds, edits, and computes common/personal sums independently")
+    func houseStoreCommonPersonalAndEdit() async throws {
+        let store = HouseStore()
+        store.lists = [
+            ExpenseList(id: 1, name: "Casa", kind: "casa", ownerId: 1, ownerName: "Local", inviteCode: "", role: "owner", members: nil)
+        ]
+        store.selectedListId = 1
+        store.selectedMonth = "2026-12"
+
+        let fixedShared = CreateFixedExpensePayload(
+            listId: 1, name: "Hipoteca", category: "hipoteca", amount: 600, billingDay: 1,
+            frequency: "monthly", memberId: nil, isShared: true, isLoan: false,
+            startDate: nil, endDate: nil, totalAmount: nil
+        )
+        let fixedPersonal = CreateFixedExpensePayload(
+            listId: 1, name: "Gimnasio", category: "otros", amount: 45, billingDay: 5,
+            frequency: "monthly", memberId: nil, isShared: false, isLoan: false,
+            startDate: nil, endDate: nil, totalAmount: nil
+        )
+        #expect(await store.addFixedExpense(fixedShared))
+        #expect(await store.addFixedExpense(fixedPersonal))
+
+        let varShared = CreateVariableExpensePayload(
+            listId: 1, title: "Supermercado", amount: 120, category: "supermercado",
+            date: "2026-12-10", memberId: nil, isShared: true
+        )
+        let varPersonal = CreateVariableExpensePayload(
+            listId: 1, title: "Café", amount: 15, category: "restaurantes",
+            date: "2026-12-11", memberId: nil, isShared: false
+        )
+        #expect(await store.addExpense(varShared))
+        #expect(await store.addExpense(varPersonal))
+
+        let fixedIds = store.fixedExpenses.map(\.id)
+        let expenseIds = store.expenses.map(\.id)
+        #expect(fixedIds.count >= 2)
+        #expect(expenseIds.count >= 2)
+
+        // Edit amounts on added items
+        if let gym = store.fixedExpenses.first(where: { $0.name == "Gimnasio" }) {
+            let editFixed = CreateFixedExpensePayload(
+                listId: 1, name: "Gimnasio", category: "otros", amount: 55, billingDay: 5,
+                frequency: "monthly", memberId: nil, isShared: false, isLoan: false,
+                startDate: nil, endDate: nil, totalAmount: nil
+            )
+            #expect(await store.updateFixedExpense(id: gym.id, payload: editFixed))
+        }
+        if let coffee = store.expenses.first(where: { $0.title == "Café" }) {
+            let editVar = CreateVariableExpensePayload(
+                listId: 1, title: "Café", amount: 25, category: "restaurantes",
+                date: "2026-12-11", memberId: nil, isShared: false
+            )
+            #expect(await store.updateExpense(id: coffee.id, payload: editVar))
+        }
+
+        let totals = try #require(store.summary?.totals)
+        #expect(totals.commonFixed >= 600)
+        #expect(totals.personalFixed >= 55)
+        #expect(totals.commonVariable >= 120)
+        #expect(totals.personalVariable >= 25)
+        #expect(totals.commonTotal == totals.commonFixed + totals.commonVariable)
+        #expect(totals.personalTotal == totals.personalFixed + totals.personalVariable)
+    }
 }

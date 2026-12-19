@@ -196,10 +196,59 @@ struct SummaryTotals: Codable, Sendable {
     let spent: Double
     let available: Double
     let debtRemaining: Double
+    let commonFixed: Double
+    let personalFixed: Double
+    let commonVariable: Double
+    let personalVariable: Double
+
+    var commonTotal: Double { commonFixed + commonVariable }
+    var personalTotal: Double { personalFixed + personalVariable }
 
     enum CodingKeys: String, CodingKey {
         case income, fixed, variable, spent, available
         case debtRemaining = "debt_remaining"
+        case commonFixed = "common_fixed"
+        case personalFixed = "personal_fixed"
+        case commonVariable = "common_variable"
+        case personalVariable = "personal_variable"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        income = try container.decodeIfPresent(Double.self, forKey: .income) ?? 0
+        fixed = try container.decodeIfPresent(Double.self, forKey: .fixed) ?? 0
+        variable = try container.decodeIfPresent(Double.self, forKey: .variable) ?? 0
+        spent = try container.decodeIfPresent(Double.self, forKey: .spent) ?? 0
+        available = try container.decodeIfPresent(Double.self, forKey: .available) ?? 0
+        debtRemaining = try container.decodeIfPresent(Double.self, forKey: .debtRemaining) ?? 0
+        commonFixed = try container.decodeIfPresent(Double.self, forKey: .commonFixed) ?? 0
+        personalFixed = try container.decodeIfPresent(Double.self, forKey: .personalFixed) ?? 0
+        commonVariable = try container.decodeIfPresent(Double.self, forKey: .commonVariable) ?? 0
+        personalVariable = try container.decodeIfPresent(Double.self, forKey: .personalVariable) ?? 0
+    }
+
+    init(
+        income: Double,
+        fixed: Double,
+        variable: Double,
+        spent: Double,
+        available: Double,
+        debtRemaining: Double,
+        commonFixed: Double = 0,
+        personalFixed: Double = 0,
+        commonVariable: Double = 0,
+        personalVariable: Double = 0
+    ) {
+        self.income = income
+        self.fixed = fixed
+        self.variable = variable
+        self.spent = spent
+        self.available = available
+        self.debtRemaining = debtRemaining
+        self.commonFixed = commonFixed
+        self.personalFixed = personalFixed
+        self.commonVariable = commonVariable
+        self.personalVariable = personalVariable
     }
 }
 
@@ -251,9 +300,10 @@ struct CreateVariableExpensePayload: Encodable, Sendable {
     let category: String
     let date: String
     let memberId: Int?
+    let isShared: Bool
 
     enum CodingKeys: String, CodingKey {
-        case title, amount, category, date
+        case title, amount, category, date, isShared
         case listId = "list_id"
         case memberId = "member_id"
     }

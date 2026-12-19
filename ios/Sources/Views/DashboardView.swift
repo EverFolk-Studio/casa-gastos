@@ -54,6 +54,14 @@ struct DashboardView: View {
                                 Spacer()
                                 HeroStat(title: "Compras", value: summary.totals.variable)
                             }
+
+                            HStack {
+                                HeroStat(title: "Comunes", value: summary.totals.commonTotal)
+                                Spacer()
+                                HeroStat(title: "Personales", value: summary.totals.personalTotal)
+                                Spacer()
+                                Color.clear.frame(width: 60, height: 1)
+                            }
                         }
                         .foregroundStyle(.white)
                         .padding(20)
@@ -72,6 +80,7 @@ struct DashboardView: View {
                                         VStack(alignment: .leading, spacing: 8) {
                                             HStack {
                                                 Text(loan.name).font(.subheadline.weight(.bold))
+                                                ExpenseTypeBadge(isShared: loan.isShared)
                                                 Spacer()
                                                 Text(AppFormatters.formatEUR(loan.remainingAmount ?? 0))
                                                     .font(.subheadline.weight(.bold))
@@ -106,7 +115,10 @@ struct DashboardView: View {
                                     ForEach(indefiniteBills) { bill in
                                         HStack {
                                             VStack(alignment: .leading, spacing: 2) {
-                                                Text(bill.name).font(.subheadline.weight(.semibold))
+                                                HStack(spacing: 6) {
+                                                    Text(bill.name).font(.subheadline.weight(.semibold))
+                                                    ExpenseTypeBadge(isShared: bill.isShared)
+                                                }
                                                 Text("Indefinido · \(AppFormatters.frequencyLabel(bill.frequency)) · Día \(bill.billingDay)")
                                                     .font(.caption)
                                                     .foregroundStyle(.secondary)
@@ -135,7 +147,10 @@ struct DashboardView: View {
                                     ForEach(recentPurchases) { item in
                                         HStack {
                                             VStack(alignment: .leading, spacing: 2) {
-                                                Text(item.title).font(.subheadline.weight(.semibold))
+                                                HStack(spacing: 6) {
+                                                    Text(item.title).font(.subheadline.weight(.semibold))
+                                                    ExpenseTypeBadge(isShared: item.isShared)
+                                                }
                                                 Text(AppFormatters.displayDate(item.date))
                                                     .font(.caption)
                                                     .foregroundStyle(.secondary)
@@ -219,5 +234,18 @@ private struct SoftSectionCard<Content: View>: View {
         .padding(16)
         .background(AppTheme.softCard, in: RoundedRectangle(cornerRadius: 22))
         .shadow(color: .black.opacity(0.04), radius: 12, y: 4)
+    }
+}
+
+struct ExpenseTypeBadge: View {
+    let isShared: Bool
+
+    var body: some View {
+        Text(isShared ? "Común" : "Personal")
+            .font(.caption2.weight(.semibold))
+            .padding(.horizontal, 7)
+            .padding(.vertical, 2)
+            .foregroundStyle(isShared ? Color.blue : Color.orange)
+            .background((isShared ? Color.blue : Color.orange).opacity(0.14), in: Capsule())
     }
 }

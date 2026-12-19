@@ -217,6 +217,10 @@ final class HouseStore {
         incomes = listIncomes
 
         let totalIncome = listIncomes.reduce(0) { $0 + $1.amount }
+        let commonFixed = listFixed.filter { $0.isShared }.reduce(0) { $0 + $1.monthlyEquivalent }
+        let personalFixed = listFixed.filter { !$0.isShared }.reduce(0) { $0 + $1.monthlyEquivalent }
+        let commonVariable = listExpenses.filter { $0.isShared }.reduce(0) { $0 + $1.amount }
+        let personalVariable = listExpenses.filter { !$0.isShared }.reduce(0) { $0 + $1.amount }
         let totalFixed = listFixed.reduce(0) { $0 + $1.monthlyEquivalent }
         let totalVariable = listExpenses.reduce(0) { $0 + $1.amount }
         let totalSpent = totalFixed + totalVariable
@@ -245,7 +249,11 @@ final class HouseStore {
                 variable: totalVariable,
                 spent: totalSpent,
                 available: available,
-                debtRemaining: debtRemaining
+                debtRemaining: debtRemaining,
+                commonFixed: commonFixed,
+                personalFixed: personalFixed,
+                commonVariable: commonVariable,
+                personalVariable: personalVariable
             ),
             categories: categories,
             upcomingBills: upcoming,
@@ -266,7 +274,7 @@ final class HouseStore {
             billingDay: payload.billingDay,
             frequency: payload.frequency,
             memberId: payload.memberId,
-            isShared: false,
+            isShared: payload.isShared,
             isLoan: payload.isLoan,
             startDate: payload.startDate,
             endDate: payload.endDate,
@@ -298,7 +306,7 @@ final class HouseStore {
             category: payload.category,
             date: payload.date,
             memberId: payload.memberId,
-            isShared: false,
+            isShared: payload.isShared,
             notes: nil
         )
         vault.expenses.append(item)
@@ -311,6 +319,45 @@ final class HouseStore {
         vault.expenses.removeAll { $0.id == id }
         await LocalCasaGastosVault.shared.save(vault)
         await refreshAll()
+    }
+
+    func updateFixedExpense(id: Int, payload: CreateFixedExpensePayload) async -> Bool {
+        if let index = vault.fixedExpenses.firstIndex(where: { $0.id == id }) {
+            var updated = vault.fixedExpenses[index]
+            updated.name = payload.name
+            updated.category = payload.category
+            updated.amount = payload.amount
+            updated.billingDay = payload.billingDay
+            updated.frequency = payload.frequency
+            updated.memberId = payload.memberId
+            updated.isShared = payload.isShared
+            updated.isLoan = payload.isLoan
+            updated.startDate = payload.startDate
+            updated.endDate = payload.endDate
+            updated.totalAmount = payload.totalAmount
+            vault.fixedExpenses[index] = updated
+            await LocalCasaGastosVault.shared.save(vault)
+            await refreshAll()
+            return true
+        }
+        return false
+    }
+
+    func updateExpense(id: Int, payload: CreateVariableExpensePayload) async -> Bool {
+        if let index = vault.expenses.firstIndex(where: { $0.id == id }) {
+            var updated = vault.expenses[index]
+            updated.title = payload.title
+            updated.amount = payload.amount
+            updated.category = payload.category
+            updated.date = payload.date
+            updated.memberId = payload.memberId
+            updated.isShared = payload.isShared
+            vault.expenses[index] = updated
+            await LocalCasaGastosVault.shared.save(vault)
+            await refreshAll()
+            return true
+        }
+        return false
     }
 
     func addIncome(_ payload: CreateIncomePayload) async -> Bool {
